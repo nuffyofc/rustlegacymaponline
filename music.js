@@ -25,7 +25,7 @@ export async function startMusic($) {
   $('volume').addEventListener('input', e => volume(+e.target.value));
   $('volume').addEventListener('change', e => e.target.blur());
   const wake = e => { if (audio.paused && !e.target.closest?.('#sound')) play(); };
-  addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+  addEventListener('pointerdown', wake); addEventListener('click', wake); addEventListener('touchend', wake); addEventListener('keydown', wake);
   volume(+$('volume').value); load(0); $('sound').hidden = false; show(); play();
   return { audio, toggle, next, tracks };
 }

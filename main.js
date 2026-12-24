@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { startMusic } from './music.js';
 import { createWalker } from './walk.js';
 
-const NEAR_TREES = 220;           // metres: full tree models inside, sprites outside
+const TOUCH = matchMedia('(pointer: coarse)').matches;   // phones and tablets: touch controls, lighter graphics
+const NEAR_TREES = TOUCH ? 120 : 220;           // metres: full tree models inside, sprites outside
 const FOG_NEAR = 1500, FOG_FAR = 9000;
 const SKY = new THREE.Color(0xb4c6d0);           // horizon haze; the fog uses the same colour
 const SUN = new THREE.Vector3(), MOON = new THREE.Vector3();
 const LIGHT = new THREE.Vector3(0, 1, 0);          // whichever of the two is lighting the scene
 const HOUR_SECONDS = 5;                            // real seconds per hour while time is running
-const SHADOW = 350, SHADOW_MAP = 4096;             // metres either side of the shadow centre, texels
+const SHADOW = 350, SHADOW_MAP = TOUCH ? 2048 : 4096;             // metres either side of the shadow centre, texels
 const $ = id => document.getElementById(id);
 const get = async (url, kind) => {
   const r = await fetch(url);
@@ -373,11 +374,12 @@ async function start() {
   const resize = () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize(); jump(0);
 
+  const stick = { x: 0, y: 0 };                           // thumbstick, set by touch.js
   const axis = (a, b) => (keys.has(a) ? 1 : 0) - (keys.has(b) ? 1 : 0);
   let last = performance.now(), frames = 0, since = last, fps = 0;
   const step = dt => {
     if (walking) {
-      walker.step(dt, axis('KeyW', 'KeyS'), axis('KeyD', 'KeyA'), camera.rotation.y, keys.has('ShiftLeft'), keys.has('Space'));
+      walker.step(dt, axis('KeyW', 'KeyS') + stick.y, axis('KeyD', 'KeyA') + stick.x, camera.rotation.y, keys.has('ShiftLeft'), keys.has('Space'));
       camera.position.copy(walker.pos); camera.position.y += 1.65;
     } else fly(dt);
     if (running && playing) setHour(hour + dt / HOUR_SECONDS);
@@ -385,7 +387,7 @@ async function start() {
     sky.position.copy(camera.position); sky.material.uniforms.time.value += dt;
   };
   const fly = dt => {
-    want.set(axis('KeyD', 'KeyA'), 0, axis('KeyS', 'KeyW')).applyQuaternion(camera.quaternion);
+    want.set(axis('KeyD', 'KeyA') + stick.x, 0, axis('KeyS', 'KeyW') - stick.y).applyQuaternion(camera.quaternion);
     want.y += Math.sign(axis('KeyE', 'KeyQ') + axis('Space', 'KeyC'));
     if (want.lengthSq() > 1) want.normalize();
     want.multiplyScalar(speed * (keys.has('ShiftLeft') ? 5 : 1));
@@ -432,6 +434,7 @@ ${mode === 'explore' ? 'F walk' : 'click to look'}   Esc menu   1-5 buildings   
   hud(); $('load').remove(); $('hud').hidden = $('panel').hidden = false;
   const music = await startMusic($);
   menu(true);
-  window.freecam = { walker, begin, pause, resume, keys, state: () => ({ mode, playing, walking }), music, setHour, setRunning, step, sun, sky, THREE, scene, camera, renderer, ground, jump, near, chunks, S };   // console access
+  window.freecam = { walker, begin, pause, resume, keys, stick, state: () => ({ mode, playing, walking }), music, setHour, setRunning, step, sun, sky, THREE, scene, camera, renderer, ground, jump, near, chunks, S };   // console access
+  if (TOUCH) (await import('./touch.js')).startTouch(window.freecam);
 }
 start().catch(e => { console.error(e); $('load').textContent = 'Could not load the island.\n' + e.message; });

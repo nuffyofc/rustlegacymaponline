@@ -4,7 +4,7 @@ Walk around the old Rust Legacy map in your browser.
 
 ## ▶ Play: https://nuffyofc.github.io/rustlegacymaponline/
 
-No download and no account. You need a keyboard and mouse. The first load is about 44 MB.
+No download and no account. Works on computers, phones and tablets. The first load is about 44 MB.
 
 It is only the map: no loot and no other players in the world.
 
@@ -23,6 +23,13 @@ It is only the map: no loot and no other players in the world.
 | F | Fly | |
 
 In both modes: `[` `]` change the time of day, `T` runs time, `M` music, `H` hides the text, `Esc` opens the menu.
+
+### Phones and tablets
+
+- **Left thumb:** drag to move, push to the edge to run
+- **Right thumb:** drag to look around
+- **Buttons:** Jump, Fly / Walk, Up, Down, and Next place (in Free cam)
+- **☰:** pause, time of day and music
 
 ## Run it locally
 
