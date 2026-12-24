@@ -22,13 +22,15 @@ It is only the map: no loot and no other players in the world.
 | 6 | | High view |
 | F | Fly | |
 
-In both modes: `[` `]` change the time of day, `T` runs time, `M` music, `H` hides the text, `Esc` opens the menu.
+In both modes: `[` `]` change the time of day, `T` runs time, `M` music, `V` shows visitor numbers, `H` hides everything, `Esc` opens the menu.
 
 ### Phones and tablets
 
 - **Left thumb:** drag to move, push to the edge to run
 - **Right thumb:** drag to look around
 - **Buttons:** Jump, Fly / Walk, Up, Down, and Next place (in Free cam)
+- **Hide:** hides everything for screenshots; double-tap to bring it back
+- **Eye icon:** shows visitor numbers
 - **☰:** pause, time of day and music
 
 ## Run it locally

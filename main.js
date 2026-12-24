@@ -421,10 +421,10 @@ async function start() {
     const p = camera.position;
     $('hud').textContent = walking ? `${fps} fps   x ${p.x.toFixed(0)}  y ${p.y.toFixed(0)}  z ${(-p.z).toFixed(0)}
 WASD walk   Shift run   Space jump   Esc menu   F fly
-[ ] change time   T run time   M music   H hide` : `${fps} fps   speed ${Math.round(speed)} m/s   x ${p.x.toFixed(0)}  y ${p.y.toFixed(0)}  z ${(-p.z).toFixed(0)}
+[ ] change time   T run time   M music   V visitors   H hide all` : `${fps} fps   speed ${Math.round(speed)} m/s   x ${p.x.toFixed(0)}  y ${p.y.toFixed(0)}  z ${(-p.z).toFixed(0)}
 WASD move   E/Space up   Q/C down   Shift faster   wheel speed
-${mode === 'explore' ? 'F walk' : 'click to look'}   Esc menu   1-5 buildings   6 high view   H hide
-[ ] change time   T run time   M music`;
+${mode === 'explore' ? 'F walk' : 'click to look'}   Esc menu   1-5 buildings   6 high view   H hide all
+[ ] change time   T run time   M music   V visitors`;
   };
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;

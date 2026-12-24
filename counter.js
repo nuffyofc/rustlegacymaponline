@@ -5,13 +5,26 @@
   const live = location.hostname === 'nuffyofc.github.io';
   const space = live ? 'rustlegacymaponline' : 'rustlegacymaponline-test';
 
-  const box = document.createElement('div');
-  box.id = 'visitors';
-  box.style.cssText = 'position:fixed;top:12px;left:12px;z-index:50;padding:8px 12px;' +
-    'background:rgba(0,0,0,.55);color:#fff;font:12px/1.6 monospace;pointer-events:none;white-space:pre';
+  // The numbers stay hidden behind an eye icon until it is clicked or V is pressed.
+  const box = document.createElement('button');
+  box.id = 'visitors'; box.type = 'button';
+  box.setAttribute('aria-label', 'Visitors'); box.setAttribute('aria-expanded', 'false');
+  box.style.cssText = 'position:fixed;top:12px;left:12px;z-index:50;display:flex;gap:10px;align-items:flex-start;' +
+    'padding:8px 10px;border:0;background:rgba(0,0,0,.5);color:#fff;font:12px/1.6 monospace;text-align:left;' +
+    'white-space:pre;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent';
+  box.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">' +
+    '<path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3"/></svg><span hidden></span>';
+  const text = box.lastChild;
+  const toggle = () => {
+    text.hidden = !text.hidden;
+    box.setAttribute('aria-expanded', String(!text.hidden));
+    document.body.classList.toggle('visitors-open', !text.hidden);
+  };
+  box.addEventListener('click', () => { toggle(); box.blur(); });      // blur, so Space still jumps
+  addEventListener('keydown', e => { if (e.code === 'KeyV' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) toggle(); });
   const show = { online: '-', today: '-', total: '-' };
   const draw = () => {
-    box.textContent = `● ${show.online} online now\n${show.today} visits today\n${show.total} visits all time`;
+    text.textContent = `${show.online} online now\n${show.today} visits today\n${show.total} visits all time`;
   };
   draw();
   document.body.append(box);

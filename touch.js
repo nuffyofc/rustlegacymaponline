@@ -21,7 +21,12 @@ export function startTouch(game) {
     #ring{width:${REACH * 2}px;height:${REACH * 2}px;border:2px solid #fff6;background:#0004;left:86px;top:calc(100% - 92px)}
     #knob{width:50px;height:50px;background:#fff8;left:50%;top:50%}
     #ring.run{border-color:#f0b35a}
-    .touch #hud{left:12px;top:88px;bottom:auto;height:1.5em;padding:2px 12px;overflow:hidden;font-size:11px}
+    #pad .hideBtn{top:76px;right:12px;width:52px;height:52px;font-size:12px}
+    .bare #pad>*{opacity:0;pointer-events:none}
+    .bare #hud,.bare #visitors{display:none!important}
+    #tip{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:2;padding:8px 14px;background:#000a;font-size:14px;pointer-events:none;white-space:nowrap}
+    .touch.visitors-open #hud{top:84px}
+    .touch #hud{left:12px;top:58px;box-sizing:border-box;max-width:calc(100vw - 100px);bottom:auto;height:1.5em;padding:2px 12px;overflow:hidden;font-size:11px}
     .touch:not(.menu) #panel{display:none}
     .touch #panel{top:auto;left:12px;right:12px;bottom:12px}
     .touch #hour{flex:1;min-width:0;width:auto;height:32px}
@@ -53,6 +58,16 @@ export function startTouch(game) {
   };
   const menuBtn = button('menuBtn', '☰', null, () => game.pause());
   menuBtn.setAttribute('aria-label', 'Menu');
+  // Hide everything for clean screenshots. Moving and looking still work; a double-tap brings it all back.
+  const tip = Object.assign(document.createElement('div'), { id: 'tip', textContent: 'Double-tap to show buttons', hidden: true });
+  document.body.append(tip);
+  let tipTimer = 0;
+  const bare = on => {
+    document.body.classList.toggle('bare', on);
+    clearTimeout(tipTimer); tip.hidden = !on;
+    if (on) tipTimer = setTimeout(() => { tip.hidden = true; }, 2000);
+  };
+  button('hideBtn', 'Hide', null, () => bare(true));
   const up = button('a', 'Jump', () => press('Space'), () => release('Space'));
   const down = button('b', 'Down', () => press('KeyC'), () => release('KeyC'));
   const swap = button('c', 'Fly', null, () => { press('KeyF'); release('KeyF'); sync(); });
@@ -68,7 +83,7 @@ export function startTouch(game) {
   };
 
   // ---- thumbstick and looking around
-  let move = null, look = null;
+  let move = null, look = null, tapped = { t: 0, x: 0, y: 0 };
   const rest = () => {
     move = null; stick.x = stick.y = 0; keys.delete('ShiftLeft');
     ring.classList.remove('run'); ring.style.left = ring.style.top = knob.style.left = knob.style.top = '';
@@ -76,6 +91,10 @@ export function startTouch(game) {
   const reset = () => { rest(); look = null; for (const b of pad.querySelectorAll('.on')) b.classList.remove('on'); };
   pad.addEventListener('pointerdown', e => {
     e.preventDefault();
+    if (document.body.classList.contains('bare')) {
+      if (e.timeStamp - tapped.t < 350 && Math.hypot(e.clientX - tapped.x, e.clientY - tapped.y) < 50) bare(false);
+      tapped = { t: e.timeStamp, x: e.clientX, y: e.clientY };
+    }
     try { pad.setPointerCapture(e.pointerId); } catch { /* still works without capture */ }
     if (e.clientX < innerWidth * 0.45 && !move) {
       move = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -103,7 +122,11 @@ export function startTouch(game) {
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   // the menu opening or closing: let go of everything and show the right buttons
-  new MutationObserver(() => { reset(); sync(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  let inMenu = document.body.classList.contains('menu');
+  new MutationObserver(() => {
+    const now = document.body.classList.contains('menu');
+    if (now !== inMenu) { inMenu = now; reset(); sync(); if (now) bare(false); }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   sync();
 
   // ---- if the phone struggles, lower the resolution in steps until it keeps up
