@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Rust Island</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#9fb4c0;font:13px/1.5 Consolas,monospace;color:#fff}
+canvas{display:block}
+#hud{position:fixed;left:12px;bottom:12px;padding:8px 12px;background:#0008;pointer-events:none;white-space:pre}
+#panel{position:fixed;right:12px;top:12px;padding:8px 12px;background:#0008}
+#time,#sound{display:flex;gap:10px;align-items:center;justify-content:flex-end}
+#sound{margin-top:8px}
+[hidden]{display:none!important}
+#track{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+#volume{width:80px;accent-color:#f0b35a}
+#hour{width:min(300px,45vw);accent-color:#f0b35a}
+#panel button{font:inherit;color:#fff;background:#fff2;border:1px solid #fff6;padding:2px 10px;min-width:64px;cursor:pointer}
+#panel{z-index:3}
+#menu{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:12px;background:#0b1216a8;text-align:center;padding:20px}
+#menu h1{margin:0;font:700 44px/1.1 Consolas,monospace;letter-spacing:.04em}
+#menu button{font:inherit;font-size:16px;color:#fff;background:#fff2;border:1px solid #fff6;padding:10px 20px;width:300px;cursor:pointer}
+#menu button:hover,#menu button:focus-visible{background:#f0b35a;color:#111}
+#message{min-height:1.5em;color:#f0b35a;font-size:16px}
+.menu #hud{display:none}
+#load{z-index:4;position:fixed;inset:0;display:grid;place-items:center;background:#23282b;font-size:16px;white-space:pre-wrap;padding:20px}
+</style></head><body>
+<div id="load">Loading island...</div><div id="hud" hidden></div>
+<div id="menu" hidden><h1>Rust Island</h1>
+<div id="message"></div>
+<button id="resume" hidden>Resume</button><button id="explore">Play</button><button id="fly">Free cam</button></div>
+<div id="panel" hidden>
+<div id="time"><span id="clock">09:00</span><input id="hour" type="range" min="0" max="24" step="0.05" value="9" aria-label="Time of day"><button id="run">Play</button></div>
+<div id="sound" hidden><span id="track"></span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.6" aria-label="Music volume"><button id="next">Next</button><button id="music">Mute</button></div>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+<script type="module" src="./main.js"></script>
+</body></html>
